@@ -1,7 +1,7 @@
 package simplexity.basicWarps;
 
 public enum LocaleMessage {
-    ;
+    ERROR_MUST_BE_PLAYER("error.must-be-player", "<red>Sorry! You must be a player to run this command!</red>");
 
     private final String path;
     private String message;
