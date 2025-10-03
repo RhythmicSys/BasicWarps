@@ -1,0 +1,6 @@
+name: BasicWarps
+version: '0.0.0'
+main: simplexity.basicWarps.BasicWarps
+api-version: '1.21'
+authors: [ Rhythmic ]
+description: It kicks people after they've been online for a certain amount of time idk
