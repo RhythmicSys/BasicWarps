@@ -1,11 +1,15 @@
-package simplexity.basicWarps;
+package simplexity.basicWarps.config;
 
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.slf4j.Logger;
+import simplexity.basicWarps.BasicWarps;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 
@@ -14,13 +18,20 @@ public class LocaleHandler {
     private final String fileName = "locale.yml";
     private final File dataFile = new File(BasicWarps.getInstance().getDataFolder(), fileName);
     private FileConfiguration locale = new YamlConfiguration();
+    private final Logger logger = BasicWarps.getInstance().getSLF4JLogger();
 
     private LocaleHandler() {
         try {
-            dataFile.getParentFile().mkdirs();
-            dataFile.createNewFile();
+            Path dataFilePath = dataFile.toPath();
+            Path parentDir = dataFilePath.getParent();
+            if (parentDir != null) {
+                Files.createDirectories(parentDir);
+            }
+            if (Files.notExists(dataFilePath)) {
+                Files.createFile(dataFilePath);
+            }
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.warn("Unable to find or create file. Error: {}", e.getMessage(), e);
         }
         reloadLocale();
     }
@@ -36,7 +47,7 @@ public class LocaleHandler {
         try {
             locale.load(dataFile);
         } catch (IOException | InvalidConfigurationException e) {
-            e.printStackTrace();
+            logger.warn("Unable to load locale.yml - Error: {}", e.getMessage(), e);
         }
         populateLocale();
         sortLocale();
@@ -56,14 +67,11 @@ public class LocaleHandler {
         for (LocaleMessage localeMessage : missing) {
             locale.set(localeMessage.getPath(), localeMessage.getMessage());
         }
-
-
     }
 
     private void sortLocale() {
         FileConfiguration newLocale = new YamlConfiguration();
-        List<String> keys = new ArrayList<>();
-        keys.addAll(locale.getKeys(true));
+        List<String> keys = new ArrayList<>(locale.getKeys(true));
         Collections.sort(keys);
         for (String key : keys) {
             newLocale.set(key, locale.getString(key));
@@ -75,7 +83,7 @@ public class LocaleHandler {
         try {
             locale.save(dataFile);
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.warn("Unable to save locale.yml, Error: {}", e.getMessage(), e);
         }
     }
 

@@ -1,4 +1,4 @@
-package simplexity.basicWarps;
+package simplexity.basicWarps.saving;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -7,6 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
+import simplexity.basicWarps.BasicWarps;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -90,7 +91,7 @@ public class SqlHandler {
 
     public static boolean deleteWarp(String name){
         try (Connection connection = getConnection()) {
-            PreparedStatement statement = connection.prepareStatement("DELETE FROM warps WHERE name=?");
+            PreparedStatement statement = connection.prepareStatement("DELETE FROM warps WHERE warp_name=?");
             statement.setString(1, name);
             statement.executeUpdate();
             return true;
